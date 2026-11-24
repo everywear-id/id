@@ -129,7 +129,11 @@ champCategorie.addEventListener("change", function() {
 function afficher(items) {
     liste.innerHTML = "";
     for (let i = 0; i < items.length; i++) {
-        liste.innerHTML = liste.innerHTML + "<li>" + items[i].nom + " — " + items[i].sousCategorie + " — " + items[i].couleur.join(", ") + " " + items[i].nuance + " — " + items[i].marque + " <button class='btn-modifier' data-id='" + items[i].id + "'>modifier</button> <button class='btn-supprimer' data-id='" + items[i].id + "'>x</button></li>";
+        let v = items[i];
+        let couleurs = v.couleur.join(", ") + (v.nuance ? " " + v.nuance : "");
+        let morceaux = [v.sousCategorie, couleurs, v.marque].filter(Boolean);
+        liste.innerHTML = liste.innerHTML + "<li>" + v.nom + " — " + morceaux.join(" — ") +
+            " <button class='btn-modifier' data-id='" + v.id + "'>modifier</button> <button class='btn-supprimer' data-id='" + v.id + "'>x</button></li>";
     }
     activerSuppression();
     activerModification();
@@ -273,8 +277,10 @@ function remplirMenuVetements() {
 function casesPour(liste) {
     let texte = "";
     for (let i = 0; i < liste.length; i++) {
-        texte = texte + "<label><input type='checkbox' class='case-vetement' value='" +
-            liste[i].id + "'> " + liste[i].nom + "</label><br>";
+        let v = liste[i];
+        let details = [v.marque, v.nuance || v.couleur.join("/")].filter(Boolean).join(", ");
+        texte = texte + "<label><input type='checkbox' class='case-vetement' value='" + v.id + "'> " +
+            v.nom + (details ? " <small>(" + details + ")</small>" : "") + "</label><br>";
     }
     return texte;
 }
@@ -1253,8 +1259,7 @@ function dessinerApercu() {
     document.getElementById("apercu").innerHTML = svg;
 
     if (vieActive) {
-        let dessin = document.querySelector("#apercu svg");
-        if (dessin) { dessin.classList.add("anime"); }
+        appliquerEtat(sequences[(indexSequence + sequences.length - 1) % sequences.length].nom);
     }
 }
 
@@ -1959,16 +1964,39 @@ function rafraichirEchelles() {
 brancherEchelles();
 rafraichirEchelles();
 
-function reveiller() {
+let sequences = [
+    { nom: "repos", duree: 9000 },
+    { nom: "marche", duree: 7000 },
+    { nom: "repos", duree: 6000 }
+];
+
+let indexSequence = 0;
+let minuteurSequence = null;
+
+function appliquerEtat(nom) {
     let svg = document.querySelector("#apercu svg");
-    if (svg) { svg.classList.add("anime"); }
+    if (!svg) { return; }
+    svg.classList.remove("repos", "marche");
+    if (nom) { svg.classList.add(nom); }
+}
+
+function sequenceSuivante() {
+    let etape = sequences[indexSequence];
+    appliquerEtat(etape.nom);
+    indexSequence = (indexSequence + 1) % sequences.length;
+    minuteurSequence = setTimeout(sequenceSuivante, etape.duree);
+}
+
+function reveiller() {
     vieActive = true;
+    indexSequence = 0;
+    sequenceSuivante();
 }
 
 function endormir() {
-    let svg = document.querySelector("#apercu svg");
-    if (svg) { svg.classList.remove("anime"); }
     vieActive = false;
+    clearTimeout(minuteurSequence);
+    appliquerEtat(null);
 }
 
 function relancerAttente() {
