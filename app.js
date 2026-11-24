@@ -66,6 +66,12 @@ let vetements = [];
 let idEnModification = null;
 let idTenueEnModification = null;
 let positionAvantModif = 0;
+let famillesChoisies = [];
+
+function definirFamilles(liste) {
+    famillesChoisies = liste.slice();
+    champCouleur.value = famillesChoisies[0] || "";
+}
 
 let sousCategories = {
     "Haut": ["T-shirt", "Chemise", "Chemisier", "Blouse", "Polo", "Pull", "Gilet", "Cardigan", "Sweat", "Débardeur", "Top", "Body", "Bustier", "Veste", "Blazer", "Manteau", "Trench", "Parka", "Doudoune", "K-way", "Maillot de sport"],
@@ -153,7 +159,7 @@ btnAjouter.addEventListener("click", async function() {
         nom: champNom.value,
         categorie: champCategorie.value,
         sousCategorie: champSousCategorie.value,
-        couleur: champCouleur.value ? [champCouleur.value] : [],
+        couleur: famillesChoisies.slice(),
         teinte: teinteChoisie || null,
         nuance: champNuance.value,
         matiere: champMatiere.value,
@@ -205,7 +211,7 @@ function activerModification() {
             champMatiere.value = v.matiere;
             champMarque.value = v.marque;
 
-            champCouleur.value = v.couleur[0] || "";
+            definirFamilles(v.couleur);
             teinteChoisie = v.teinte || "";
             afficherNuances(champCouleur.value);
 
@@ -1114,6 +1120,7 @@ function afficherNuances(famille) {
 }
 
 champCouleur.addEventListener("input", function() {
+    famillesChoisies = champCouleur.value ? [champCouleur.value] : [];
     teinteChoisie = "";
     afficherNuances(champCouleur.value);
     dessinerApercu();
@@ -1505,7 +1512,7 @@ let famillesCouleur = ["Noir", "Blanc", "Gris", "Beige", "Brun", "Rouge", "Rose"
 function boutonsChoix(liste, valeurActuelle) {
     let texte = "";
     for (let i = 0; i < liste.length; i++) {
-        let classe = liste[i] === valeurActuelle ? "choix retenu" : "choix";
+        let classe = [].concat(valeurActuelle).indexOf(liste[i]) !== -1 ? "choix retenu" : "choix";
         texte = texte + "<button type='button' class='" + classe + "' data-v=\"" + liste[i] + "\">" + liste[i] + "</button>";
     }
     return texte;
@@ -1530,7 +1537,7 @@ function ouvrirChamp(champ) {
             "<input id='saisie-libre' type='text' placeholder='ou le vôtre' value=\"" + champSousCategorie.value + "\">";
     }
     if (champ === "couleur") {
-        zone.innerHTML = boutonsChoix(famillesCouleur, champCouleur.value) + "<div id='nuances-atelier'></div>";
+        zone.innerHTML = boutonsChoix(famillesCouleur, famillesChoisies) + "<div id='nuances-atelier'></div>";
         if (champCouleur.value) { afficherNuancesDans("nuances-atelier", champCouleur.value); }
     }
     if (champ === "matiere") {
@@ -1590,11 +1597,18 @@ function appliquerChoix(champ, valeur, saisieLibre) {
         remplirSousCategories(valeur);
     }
     if (champ === "sousCategorie") { champSousCategorie.value = valeur; }
-    if (champ === "couleur") {
-        champCouleur.value = valeur;
-        teinteChoisie = "";
-        afficherNuances(valeur);
-        afficherNuancesDans("nuances-atelier", valeur);
+        if (champ === "couleur") {
+        let ancienne = famillesChoisies[0];
+        let position = famillesChoisies.indexOf(valeur);
+        if (position === -1) {
+            famillesChoisies.push(valeur);
+        } else {
+            famillesChoisies.splice(position, 1);
+        }
+        definirFamilles(famillesChoisies);
+        if (famillesChoisies[0] !== ancienne) { teinteChoisie = ""; }
+        afficherNuances(champCouleur.value);
+        afficherNuancesDans("nuances-atelier", champCouleur.value);
     }
     if (champ === "matiere") { champMatiere.value = valeur; }
     if (champ === "marque") { champMarque.value = valeur; }
@@ -1615,7 +1629,7 @@ function appliquerChoix(champ, valeur, saisieLibre) {
 function rafraichirEtiquettes() {
     document.getElementById("val-categorie").innerHTML = champCategorie.value || "—";
     document.getElementById("val-sousCategorie").innerHTML = champSousCategorie.value || "—";
-    document.getElementById("val-couleur").innerHTML = teinteChoisie || champCouleur.value || "—";
+    document.getElementById("val-couleur").innerHTML = (teinteChoisie ? teinteChoisie + " — " : "") + famillesChoisies.join(" + ") || "—";
     document.getElementById("val-matiere").innerHTML = champMatiere.value || "—";
     document.getElementById("val-marque").innerHTML = champMarque.value || "—";
     document.getElementById("val-nom").innerHTML = champNom.value || "—";
@@ -1716,7 +1730,7 @@ function appliquerLigne() {
     champCategorie.value = lu.categorie;
     remplirSousCategories(lu.categorie);
     champSousCategorie.value = lu.sousCategorie;
-    champCouleur.value = lu.famille;
+    definirFamilles(lu.famille ? [lu.famille] : []);
     teinteChoisie = lu.teinte;
     champMatiere.value = lu.matiere;
     champMarque.value = lu.marque;
