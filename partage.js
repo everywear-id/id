@@ -267,7 +267,6 @@ afficherTenues = function(items) {
 
 // ---------- Côté communauté : le fil ----------
 
-let filEnCours = false;
 let filFiltres = { occasion: "", registre: "" };
 
 function nomCourt(dateTexte) {
@@ -406,6 +405,7 @@ async function afficherFil() {
             pied.textContent = "Impossible de charger le fil : " + rep.error.message;
             return;
         }
+        if (!fil.isConnected) { return; }
         let d = rep.data;
         for (let i = 0; i < d.tenues.length; i++) {
             liste.appendChild(carteTenueFil(d.tenues[i], afficherFil));
@@ -433,15 +433,14 @@ async function afficherFil() {
     await charger();
 }
 
-let afficherCommunauteOrigine = afficherCommunaute;
-afficherCommunaute = async function() {
-    await afficherCommunauteOrigine();
-    if (filEnCours) { return; }
-    filEnCours = true;
+// Le fil est accroché à chaque dessin de l'écran de l'emblème (ouverture de Découvrir,
+// relance, validation) : il ne peut donc plus être effacé par un redessin.
+let dessinerEcranEmblemeOrigine = dessinerEcranEmbleme;
+dessinerEcranEmbleme = async function() {
+    await dessinerEcranEmblemeOrigine();
     try {
         await afficherFil();
     } catch (err) {
         console.log("Fil indisponible :", err);
     }
-    filEnCours = false;
 };
