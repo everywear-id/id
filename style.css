@@ -1229,3 +1229,40 @@ h1, h2,
 .formulaire-conseil { margin-top: 18px; }
 .formulaire-conseil button { font-family: var(--outil); padding: 9px 16px; border: 1px solid var(--trait-fort); background: var(--surface-forte); color: var(--encre); border-radius: 3px; cursor: pointer; }
 .formulaire-conseil button:disabled { opacity: 0.45; cursor: default; }
+
+/* ===== I_D : partage de tenues et fil de la communauté ===== */
+.btn-partager-tenue { font-family: var(--outil); padding: 3px 10px; font-size: 0.8rem; border: 1px solid var(--trait); background: none; color: var(--encre-legere); border-radius: 3px; cursor: pointer; margin-left: 4px; }
+.btn-partager-tenue:hover { color: var(--vif); border-color: var(--vif); }
+
+.formulaire-partage { margin-top: 14px; padding: 16px; max-width: 460px; background: var(--surface); border: 1px solid var(--trait); border-radius: 4px; }
+.formulaire-partage .titre-partage { font-family: var(--voix); font-size: 1.05rem; margin: 0 0 6px; color: var(--encre); }
+.formulaire-partage .aide-partage { font-size: 0.82rem; color: var(--encre-moyenne); margin: 0 0 12px; }
+.apercu-partage { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
+.case-partage, .choix-partage { display: block; font-size: 0.88rem; margin: 6px 0; color: var(--encre); }
+.choix-partage select { margin-left: 6px; padding: 5px 8px; font-family: var(--outil); border: 1px solid var(--trait-fort); border-radius: 3px; background: var(--surface-forte); }
+.note-partage { display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 8px 10px; font-family: var(--outil); font-size: 0.9rem; border: 1px solid var(--trait-fort); border-radius: 3px; background: var(--surface-forte); resize: vertical; }
+.message-partage { color: var(--vif); font-size: 0.85rem; margin: 8px 0 0; }
+.actions-partage { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.actions-partage button { font-family: var(--outil); padding: 8px 14px; border: 1px solid var(--trait-fort); background: var(--surface-forte); color: var(--encre); border-radius: 3px; cursor: pointer; }
+.actions-partage button:disabled { opacity: 0.45; cursor: default; }
+
+.dessin-tenue { width: 110px; height: auto; flex: none; }
+.dessin-tenue .vide { fill: none; stroke: rgba(0, 0, 0, 0.22); stroke-width: 1.5; }
+.dessin-tenue .habille { stroke: rgba(0, 0, 0, 0.35); stroke-width: 1; }
+.pieces-partagees { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; color: var(--encre); }
+.pieces-partagees li { margin: 3px 0; }
+.pieces-partagees .marque-piece { color: var(--encre-legere); }
+
+.fil-communaute { margin: 36px 0 12px; max-width: 760px; }
+.fil-communaute h3 { font-family: var(--voix); font-weight: 400; margin: 0 0 10px; }
+.filtres-fil { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.filtres-fil select { padding: 7px 10px; font-family: var(--outil); font-size: 0.88rem; border: 1px solid var(--trait-fort); border-radius: 3px; background: var(--surface-forte); color: var(--encre); }
+.liste-fil { display: grid; gap: 14px; }
+.tenue-fil { display: flex; gap: 18px; align-items: flex-start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--trait); border-radius: 4px; }
+.corps-tenue-fil { flex: 1; min-width: 0; }
+.signature-tenue { font-family: var(--voix); font-size: 1rem; color: var(--encre); }
+.qualifs-tenue, .carnation-tenue { font-size: 0.8rem; color: var(--encre-legere); margin: 3px 0 8px; }
+.note-tenue { font-size: 0.9rem; font-style: italic; color: var(--encre-moyenne); margin: 8px 0 0; overflow-wrap: anywhere; }
+.pied-fil { margin-top: 14px; }
+.fil-vide { color: var(--encre-moyenne); font-size: 0.9rem; }
+.voir-plus-fil { font-family: var(--outil); padding: 8px 16px; border: 1px solid var(--trait-fort); background: var(--surface-forte); color: var(--encre); border-radius: 3px; cursor: pointer; }
