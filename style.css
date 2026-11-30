@@ -1178,3 +1178,26 @@ h1, h2,
 @keyframes cD { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-18deg); } }
 @keyframes gG { 0% { transform: rotate(2deg); } 25% { transform: rotate(26deg); } 50% { transform: rotate(1deg); } 100% { transform: rotate(2deg); } }
 @keyframes gD { 0% { transform: rotate(1deg); } 50% { transform: rotate(2deg); } 75% { transform: rotate(26deg); } 100% { transform: rotate(1deg); } }
+
+/* ---------- Fiches « à propos » ---------- */
+.panneaux-fiches { margin-top: 28px; max-width: 680px; }
+.fiche { border-top: 1px solid var(--trait); padding: 12px 0; }
+.fiche:last-child { border-bottom: 1px solid var(--trait); }
+.fiche summary { cursor: pointer; font-family: var(--outil); color: var(--encre); }
+.corps-fiche { padding: 12px 0 4px; }
+.ligne-fiche { margin: 0 0 8px; color: var(--encre-moyenne); line-height: 1.5; }
+.ligne-fiche strong { color: var(--encre); font-weight: 500; }
+.sources-fiche { margin: 14px 0; color: var(--encre-legere); font-size: 0.85rem; }
+.corps-fiche h5 { font-family: var(--voix); font-size: 1.1rem; margin: 18px 0 8px; color: var(--encre); }
+.apport-fiche { border-left: 2px solid var(--trait-fort); padding: 2px 0 2px 14px; margin: 0 0 14px; }
+.apport-fiche p { margin: 0 0 4px; color: var(--encre-moyenne); }
+.source-apport { font-size: 0.85rem; color: var(--encre-legere); }
+.signature-apport { font-size: 0.9rem; color: var(--encre); }
+.completer-fiche { margin-top: 18px; }
+.completer-fiche button { font-family: var(--outil); padding: 9px 16px; border: 1px solid var(--trait-fort); background: var(--surface-forte); color: var(--encre); border-radius: 3px; cursor: pointer; }
+.completer-fiche button:hover:not(:disabled) { background: var(--vif-clair); border-color: var(--vif); }
+.completer-fiche button:disabled { opacity: 0.45; cursor: default; }
+.formulaire-apport { margin-top: 14px; }
+.formulaire-apport textarea, .formulaire-apport input { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 9px 12px; font-family: var(--outil); font-size: 0.95rem; border: 1px solid var(--trait-fort); border-radius: 3px; background: var(--surface-forte); color: var(--encre); }
+.aide-completer { color: var(--encre-legere); font-size: 0.9rem; margin: 0 0 12px; }
+.retour-apport { margin: 10px 0 0; color: var(--encre-moyenne); }
