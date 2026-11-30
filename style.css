@@ -1201,3 +1201,18 @@ h1, h2,
 .formulaire-apport textarea, .formulaire-apport input { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 9px 12px; font-family: var(--outil); font-size: 0.95rem; border: 1px solid var(--trait-fort); border-radius: 3px; background: var(--surface-forte); color: var(--encre); }
 .aide-completer { color: var(--encre-legere); font-size: 0.9rem; margin: 0 0 12px; }
 .retour-apport { margin: 10px 0 0; color: var(--encre-moyenne); }
+
+
+/* ---------- Emblème communautaire ---------- */
+.ligne-embleme { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; margin-top: 8px; }
+.carte-embleme svg.embleme { width: 190px; height: auto; display: block; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18)); }
+.texte-embleme { flex: 1; min-width: 240px; max-width: 460px; }
+.nom-embleme { font-family: var(--voix); font-size: 2rem; color: var(--encre); margin-bottom: 10px; }
+.definition-embleme { color: var(--encre-moyenne); margin: 0 0 6px; }
+.motif-embleme { color: var(--encre-legere); font-size: 0.9rem; margin: 0 0 18px; }
+.etat-embleme { color: var(--encre-moyenne); margin: 0 0 14px; }
+.actions-embleme { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions-embleme button { font-family: var(--outil); padding: 9px 16px; border: 1px solid var(--trait-fort); background: var(--surface-forte); color: var(--encre); border-radius: 3px; cursor: pointer; }
+.actions-embleme button:hover:not(:disabled) { background: var(--vif-clair); border-color: var(--vif); }
+.actions-embleme button:disabled { opacity: 0.45; cursor: default; }
+.suite-communaute { margin-top: 36px; color: var(--encre-legere); }
