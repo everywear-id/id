@@ -1216,3 +1216,16 @@ h1, h2,
 .actions-embleme button:hover:not(:disabled) { background: var(--vif-clair); border-color: var(--vif); }
 .actions-embleme button:disabled { opacity: 0.45; cursor: default; }
 .suite-communaute { margin-top: 36px; color: var(--encre-legere); }
+
+/* ---------- Conseils par matière ---------- */
+.conseils-matiere { margin-top: 40px; max-width: 680px; }
+.conseils-matiere .choix-matiere { display: block; width: 100%; max-width: 340px; margin: 6px 0 16px; padding: 9px 10px; font-family: var(--outil); font-size: 0.95rem; border: 1px solid var(--trait-fort); border-radius: 3px; background: var(--surface-forte); color: var(--encre); }
+.liste-conseils { margin-top: 8px; }
+.actions-conseil { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.actions-conseil button { font-family: var(--outil); padding: 5px 12px; font-size: 0.8rem; border: 1px solid var(--trait); background: none; color: var(--encre-legere); border-radius: 3px; cursor: pointer; }
+.actions-conseil button:hover:not(:disabled) { color: var(--vif); border-color: var(--vif); }
+.actions-conseil button:disabled { opacity: 0.45; cursor: default; }
+.actions-conseil .retour-apport { margin: 0; font-size: 0.85rem; }
+.formulaire-conseil { margin-top: 18px; }
+.formulaire-conseil button { font-family: var(--outil); padding: 9px 16px; border: 1px solid var(--trait-fort); background: var(--surface-forte); color: var(--encre); border-radius: 3px; cursor: pointer; }
+.formulaire-conseil button:disabled { opacity: 0.45; cursor: default; }

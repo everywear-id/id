@@ -193,6 +193,11 @@ async function dessinerEcranEmbleme() {
         await ajouterFiche(panneaux, "mot", e.mot, "À propos du mot");
     })();
 
+    let blocConseils = document.createElement("div");
+    blocConseils.className = "conseils-matiere";
+    zone.appendChild(blocConseils);
+    afficherConseils(blocConseils);
+
     if (e.valide) {
         let suite = document.createElement("p");
         suite.className = "suite-communaute";
@@ -311,4 +316,119 @@ function formulaireApport(fiche) {
     zone.appendChild(ouvrir);
     zone.appendChild(formulaire);
     return zone;
+}
+
+
+// ---------- Conseils par matière ----------
+
+async function afficherConseils(conteneur) {
+    let matieres = (typeof listeMatieres !== "undefined") ? listeMatieres : [];
+    if (matieres.length === 0) return;
+
+    let rep = await db.rpc("matieres_avec_conseils");
+    let avecConseils = (rep.data || []);
+
+    conteneur.appendChild(elementTexte("h4", "titre-conseils", "Conseils par matière"));
+    conteneur.appendChild(elementTexte("p", "aide-completer", "Un conseil, un piège à éviter, une astuce d'entretien sur une matière. Il est publié aussitôt, signé de ton nom d'emblème. Tu peux le retirer, et les autres membres peuvent le signaler."));
+
+    let choix = document.createElement("select");
+    choix.className = "choix-matiere";
+    let vide = document.createElement("option");
+    vide.value = "";
+    vide.textContent = "Choisis une matière";
+    choix.appendChild(vide);
+    for (let i = 0; i < matieres.length; i++) {
+        let o = document.createElement("option");
+        o.value = matieres[i];
+        o.textContent = matieres[i] + (avecConseils.indexOf(matieres[i]) !== -1 ? "  ●" : "");
+        choix.appendChild(o);
+    }
+    conteneur.appendChild(choix);
+
+    let liste = document.createElement("div");
+    liste.className = "liste-conseils";
+    conteneur.appendChild(liste);
+
+    choix.addEventListener("change", function() {
+        chargerConseils(liste, choix.value);
+    });
+}
+
+async function chargerConseils(liste, matiere) {
+    liste.textContent = "";
+    if (!matiere) return;
+    let rep = await db.rpc("lire_conseils", { p_matiere: matiere });
+    if (rep.error) {
+        liste.appendChild(elementTexte("p", "retour-apport", rep.error.message));
+        return;
+    }
+    let donnees = rep.data;
+
+    if (donnees.conseils.length === 0) {
+        liste.appendChild(elementTexte("p", "aide-completer", "Aucun conseil pour l'instant sur cette matière."));
+    }
+
+    for (let i = 0; i < donnees.conseils.length; i++) {
+        let c = donnees.conseils[i];
+        let bloc = document.createElement("div");
+        bloc.className = "apport-fiche";
+        bloc.appendChild(elementTexte("p", "", c.texte));
+        bloc.appendChild(elementTexte("p", "signature-apport", "— " + c.signature));
+
+        let actions = document.createElement("div");
+        actions.className = "actions-conseil";
+        let etat = elementTexte("span", "retour-apport", "");
+
+        if (c.le_mien) {
+            let retirer = elementTexte("button", "", "Retirer mon conseil");
+            retirer.addEventListener("click", async function() {
+                retirer.disabled = true;
+                let r = await db.rpc("retirer_mon_conseil", { p_id: c.id });
+                if (r.error) { etat.textContent = r.error.message; retirer.disabled = false; return; }
+                chargerConseils(liste, matiere);
+            });
+            actions.appendChild(retirer);
+        } else {
+            let signaler = elementTexte("button", "", c.signale ? "Signalé" : "Signaler");
+            signaler.disabled = !!c.signale;
+            signaler.addEventListener("click", async function() {
+                signaler.disabled = true;
+                let r = await db.rpc("signaler_conseil", { p_id: c.id });
+                if (r.error) { etat.textContent = r.error.message; signaler.disabled = false; return; }
+                signaler.textContent = "Signalé";
+                etat.textContent = "Merci, ton signalement est pris en compte.";
+            });
+            actions.appendChild(signaler);
+        }
+        actions.appendChild(etat);
+        bloc.appendChild(actions);
+        liste.appendChild(bloc);
+    }
+
+    if (!donnees.peut_ecrire) {
+        liste.appendChild(elementTexte("p", "aide-completer", "Valide d'abord ton emblème pour publier ou signaler un conseil."));
+        return;
+    }
+
+    let formulaire = document.createElement("div");
+    formulaire.className = "formulaire-apport formulaire-conseil";
+    let texte = document.createElement("textarea");
+    texte.rows = 4;
+    texte.maxLength = 1000;
+    texte.placeholder = "Ton conseil sur « " + matiere + " » (20 caractères au minimum)";
+    formulaire.appendChild(texte);
+    let publier = elementTexte("button", "", "Publier");
+    let retour = elementTexte("p", "retour-apport", "");
+    formulaire.appendChild(publier);
+    formulaire.appendChild(retour);
+
+    publier.addEventListener("click", async function() {
+        publier.disabled = true;
+        retour.textContent = "Envoi…";
+        let r = await db.rpc("ajouter_conseil", { p_matiere: matiere, p_texte: texte.value });
+        publier.disabled = false;
+        if (r.error) { retour.textContent = r.error.message; return; }
+        chargerConseils(liste, matiere);
+    });
+    liste.appendChild(formulaire);
 }
