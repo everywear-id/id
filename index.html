@@ -339,9 +339,25 @@
     <div id="curseur"></div>
     <div id="curseur-anneau"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="app.js"></script>
-    <script src="embleme.js"></script>
-    <script src="partage.js"></script>
+
+    <script>
+window.addEventListener("error", function(e) {
+    var d = document.createElement("div");
+    d.style = "position:fixed;bottom:0;left:0;right:0;background:#900;color:#fff;padding:8px;font:12px monospace;z-index:99999";
+    d.textContent = "Erreur : " + e.message + " (" + (e.filename || "").split("/").pop() + ":" + e.lineno + ")";
+    document.body.appendChild(d);
+});
+window.addEventListener("unhandledrejection", function(e) {
+    var d = document.createElement("div");
+    d.style = "position:fixed;bottom:0;left:0;right:0;background:#900;color:#fff;padding:8px;font:12px monospace;z-index:99999";
+    d.textContent = "Erreur : " + (e.reason && e.reason.message ? e.reason.message : e.reason);
+    document.body.appendChild(d);
+});
+</script>
+
+    <script src="app.js?v=3"></script>
+    <script src="embleme.js?v=3"></script>
+    <script src="partage.js?v=3"></script>  
 
 </body>
 </html>
