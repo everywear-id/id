@@ -350,7 +350,7 @@ async function afficherFil() {
     let ancien = zone.querySelector(".fil-communaute");
     if (ancien) { ancien.remove(); }
 
-    let fil = document.createElement("section");
+    let fil = document.createElement("div");
     fil.className = "fil-communaute";
     ligne.insertAdjacentElement("afterend", fil);
 
