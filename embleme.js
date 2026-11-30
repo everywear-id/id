@@ -185,10 +185,130 @@ async function dessinerEcranEmbleme() {
     ligne.appendChild(texte);
     zone.appendChild(ligne);
 
+    let panneaux = document.createElement("div");
+    panneaux.className = "panneaux-fiches";
+    zone.appendChild(panneaux);
+    (async function() {
+        await ajouterFiche(panneaux, "motif", e.motif, "À propos du motif");
+        await ajouterFiche(panneaux, "mot", e.mot, "À propos du mot");
+    })();
+
     if (e.valide) {
         let suite = document.createElement("p");
         suite.className = "suite-communaute";
         suite.textContent = "Le fruit de l'échange. À venir.";
         zone.appendChild(suite);
     }
+}
+
+
+// ---------- Fiches « à propos » et apports des membres ----------
+
+function elementTexte(balise, classe, texte) {
+    let el = document.createElement(balise);
+    if (classe) el.className = classe;
+    el.textContent = texte;
+    return el;
+}
+
+async function ajouterFiche(conteneur, type, cle, titreBouton) {
+    let rep = await db.rpc("lire_fiche", { p_type: type, p_cle: cle });
+    if (rep.error || !rep.data) return;
+    let fiche = rep.data;
+
+    let details = document.createElement("details");
+    details.className = "fiche";
+    details.appendChild(elementTexte("summary", "", titreBouton + " : " + fiche.titre));
+
+    let corps = document.createElement("div");
+    corps.className = "corps-fiche";
+
+    for (let i = 0; i < fiche.sections.length; i++) {
+        let ligne = document.createElement("p");
+        ligne.className = "ligne-fiche";
+        ligne.appendChild(elementTexte("strong", "", fiche.sections[i].label + " : "));
+        ligne.appendChild(document.createTextNode(fiche.sections[i].texte));
+        corps.appendChild(ligne);
+    }
+
+    if (fiche.sources) {
+        corps.appendChild(elementTexte("p", "sources-fiche", "Sources : " + fiche.sources));
+    }
+
+    if (fiche.apports && fiche.apports.length > 0) {
+        corps.appendChild(elementTexte("h5", "", "Apports de membres"));
+        for (let i = 0; i < fiche.apports.length; i++) {
+            let a = fiche.apports[i];
+            let bloc = document.createElement("div");
+            bloc.className = "apport-fiche";
+            bloc.appendChild(elementTexte("p", "", a.texte));
+            if (a.source) bloc.appendChild(elementTexte("p", "source-apport", "Source : " + a.source));
+            bloc.appendChild(elementTexte("p", "signature-apport", "— " + a.signature));
+            corps.appendChild(bloc);
+        }
+    }
+
+    corps.appendChild(formulaireApport(fiche));
+    details.appendChild(corps);
+    conteneur.appendChild(details);
+}
+
+function formulaireApport(fiche) {
+    let zone = document.createElement("div");
+    zone.className = "completer-fiche";
+
+    if (!fiche.peut_proposer) {
+        zone.appendChild(elementTexte("p", "aide-completer", "Tu connais cette tradition de l'intérieur, ou une meilleure source ? Valide d'abord ton emblème : tu pourras alors compléter cette fiche."));
+        return zone;
+    }
+
+    let ouvrir = elementTexte("button", "", "Compléter cette fiche");
+    let formulaire = document.createElement("div");
+    formulaire.className = "formulaire-apport";
+    formulaire.style.display = "none";
+
+    formulaire.appendChild(elementTexte("p", "aide-completer", "Tu connais cette tradition de l'intérieur, ou tu as une meilleure source ? Corrige, nuance, complète. Chaque apport est relu avant d'être publié, et signé de ton nom."));
+
+    let texte = document.createElement("textarea");
+    texte.rows = 5;
+    texte.maxLength = 2000;
+    texte.placeholder = "Ton apport (20 caractères au minimum)";
+    formulaire.appendChild(texte);
+
+    let source = document.createElement("input");
+    source.type = "text";
+    source.maxLength = 500;
+    source.placeholder = "Source ou lien, si tu en as une (facultatif)";
+    formulaire.appendChild(source);
+
+    let envoyer = elementTexte("button", "", "Envoyer pour relecture");
+    let retour = elementTexte("p", "retour-apport", "");
+    formulaire.appendChild(envoyer);
+    formulaire.appendChild(retour);
+
+    ouvrir.addEventListener("click", function() {
+        formulaire.style.display = formulaire.style.display === "none" ? "block" : "none";
+    });
+
+    envoyer.addEventListener("click", async function() {
+        envoyer.disabled = true;
+        retour.textContent = "Envoi…";
+        let rep = await db.rpc("proposer_complement", {
+            p_fiche: fiche.id,
+            p_texte: texte.value,
+            p_source: source.value
+        });
+        envoyer.disabled = false;
+        if (rep.error) {
+            retour.textContent = rep.error.message;
+            return;
+        }
+        texte.value = "";
+        source.value = "";
+        retour.textContent = "Merci. Ton apport sera relu avant d'être publié.";
+    });
+
+    zone.appendChild(ouvrir);
+    zone.appendChild(formulaire);
+    return zone;
 }
