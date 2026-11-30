@@ -388,6 +388,10 @@ function afficherSection(nom) {
     if (nom === "tenues" && barreRecherche) {
         barreRecherche.focus();
     }
+    
+    if (nom === "communaute" && typeof afficherCommunaute === "function") {
+    afficherCommunaute();
+}
 }
 
 for (let i = 0; i < onglets.length; i++) {
